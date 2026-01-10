@@ -21,7 +21,7 @@ A PocketMine-MP plugin that protects your server from bots by requiring players 
 This plugin requires the following plugins to be installed on your server:
 
 - **[ImageOnMap](https://poggit.pmmp.io/p/ImageOnMap)**: Used to display the captcha image on a map.
-- **[XAuth](https://poggit.pmmp.io/ci/newlandpe/XAuth/XAuth)**: Integrates with the authentication flow.
+- **[XAuth](https://poggit.pmmp.io/ci/xauth-ecosystem/XAuth/XAuth)**: Integrates with the authentication flow.
 
 ## Configuration
 
