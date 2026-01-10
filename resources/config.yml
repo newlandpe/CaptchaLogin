@@ -1,0 +1,48 @@
+# CaptchaLogin Configuration
+
+# Whether to use FreeType for rendering fonts. Requires FreeType support in your GD extension.
+use-freetype: true
+
+# Scale factor for the captcha image. 1.0 is default.
+captcha-scale: 1.0
+
+# Length of the captcha code.
+captcha-length: 5
+
+# Character set to use for captcha generation.
+# Example: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+character-set: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
+# Whether the captcha input is case-sensitive.
+case-sensitive-captcha: true
+
+# Timeout in seconds for solving the captcha. If 0, no timeout.
+captcha-timeout-seconds: 60
+
+# Maximum number of incorrect captcha attempts before an action is taken. If 0, unlimited attempts.
+captcha-max-attempts: 3
+
+# Action to take when captcha times out or max attempts are reached.
+# Possible values: "kick", "regenerate_captcha"
+captcha-failure-action: "kick"
+
+# Captcha display mode.
+# Possible values:
+#   - "always": Captcha is always shown to all players going through authentication.
+#   - "unregistered_only": Captcha is shown only to players not yet registered with XAuth.
+#   - "on_failed_login": Captcha is shown only after N failed login attempts.
+#   - "on_ip_change": Captcha is shown if the player's IP address changes from their last known one.
+#   - "permission_based": Captcha is shown to all players except those with the 'captchalogin.bypass' permission.
+captcha-display-mode: "always"
+
+# Number of failed login attempts after which the captcha is displayed.
+# Used only if captcha-display-mode is "on_failed_login".
+failed-login-attempts-threshold: 3
+
+# If true, the captcha will be forced immediately after reaching the threshold.
+# If false, the player will be prompted on their next login attempt.
+force-captcha-on-failure: true
+
+# If true, the XAuth kick timer will be restarted after a successful manual captcha.
+# If false, the timer will not be restarted.
+restart-xauth-kick-timer: true
