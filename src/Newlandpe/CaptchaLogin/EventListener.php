@@ -64,10 +64,9 @@ class EventListener implements Listener {
         $caseSensitive = (bool)$this->main->getConfig()->get('case-sensitive-captcha', true); // Default to true (case-sensitive)
 
         $isCorrect = $caseSensitive ? (strcmp($msg, $expected) === 0) : (strcasecmp($msg, $expected) === 0);
+        $isManual = (bool)($this->main->captchaData[$name]['is_manual'] ?? false);
 
         if ($isCorrect) {
-            $isManual = $this->main->captchaData[$name]['is_manual'] ?? false;
-
             $player->sendMessage(TextFormat::GREEN . "Captcha passed!");
             $this->main->restorePlayerState($player);
 
@@ -96,11 +95,19 @@ class EventListener implements Listener {
 
             if ($maxAttempts > 0 && $this->main->captchaAttempts[$name] >= $maxAttempts) {
                 $this->main->getLogger()->debug("Max captcha attempts reached for " . $name . ". Action: " . $failureAction);
+                if ($failureAction === "regenerate_captcha") {
+                    $this->main->restorePlayerState($player);
+                    if ($isManual) {
+                        $this->main->startManualCaptchaProcess($player);
+                    } else {
+                        $this->main->startCaptchaProcess($player);
+                    }
+                    $player->sendMessage(TextFormat::RED . "Max captcha attempts reached. New captcha generated.");
+                    return;
+                }
+
                 if ($failureAction === "kick") {
                     $player->kick("Max captcha attempts reached. Please try again.");
-                } elseif ($failureAction === "regenerate_captcha") {
-                    $this->main->startCaptchaProcess($player);
-                    $player->sendMessage(TextFormat::RED . "Max captcha attempts reached. New captcha generated.");
                 }
                 // Clean up
                 if (isset($this->main->captchaData[$name])) {
@@ -110,10 +117,8 @@ class EventListener implements Listener {
                 unset($this->main->heldItems[$name]);
                 unset($this->main->captchaAttempts[$name]);
                 if (isset($this->main->captchaTimeoutTasks[$name])) {
+                    $this->main->captchaTimeoutTasks[$name]->cancel();
                     unset($this->main->captchaTimeoutTasks[$name]);
-                }
-                if (isset($this->main->captchaAttempts[$name])) {
-                    unset($this->main->captchaAttempts[$name]);
                 }
             } else {
                 $player->sendMessage(TextFormat::RED . "Incorrect, please try again. Attempts left: " . ($maxAttempts > 0 ? ($maxAttempts - $this->main->captchaAttempts[$name]) : "unlimited"));
