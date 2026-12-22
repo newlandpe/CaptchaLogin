@@ -28,10 +28,13 @@ declare(strict_types=1);
 namespace Newlandpe\CaptchaLogin\steps;
 
 use Newlandpe\CaptchaLogin\Main;
-use Luthfi\XAuth\steps\AuthenticationStep;
+use Newlandpe\XAuth\Application\Auth\Pipeline\Steps\AuthenticationStep;
+use Newlandpe\XAuth\Main as XAuthMain;
 use pocketmine\player\Player;
 
 class CaptchaLoginStep implements AuthenticationStep {
+
+    public const STEP_ID = 'captcha_login';
 
     private Main $plugin;
 
@@ -40,25 +43,20 @@ class CaptchaLoginStep implements AuthenticationStep {
     }
 
     public function getId(): string {
-        return 'captcha_login';
+        return self::STEP_ID;
     }
 
     public function start(Player $player): void {
-        // Start captcha process for the player
         $this->plugin->startCaptchaProcess($player);
     }
 
     public function complete(Player $player): void {
-        // Clean up after captcha completion if necessary
         $this->plugin->getLogger()->debug("CaptchaLogin step completed for " . $player->getName());
-        // Advance the XAuth flow
-        $this->plugin->getXAuth()->getAuthenticationFlowManager()->completeStep($player, $this->getId());
+        XAuthMain::getInstance()?->getApi()?->completeAuthenticationStep($player, $this->getId());
     }
 
     public function skip(Player $player): void {
-        // If captcha is skipped (e.g., by config or if player is already authenticated by another step)
         $this->plugin->getLogger()->debug("CaptchaLogin step skipped for " . $player->getName());
-        // Advance the XAuth flow
-        $this->plugin->getXAuth()->getAuthenticationFlowManager()->skipStep($player, $this->getId());
+        XAuthMain::getInstance()?->getApi()?->skipAuthenticationStep($player, $this->getId());
     }
 }
