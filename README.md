@@ -22,10 +22,19 @@ This plugin requires the following on your server:
 
 - **PHP `gd` extension** (required; plugin disables itself if missing). **FreeType support** (`imagettftext`) is also required when `use-freetype: true`.
 - **[ImageOnMap](https://poggit.pmmp.io/p/ImageOnMap)**: Used to display the captcha image on a map.
-- **[XAuth](https://poggit.pmmp.io/ci/newlandpe/XAuth/XAuth)**: Integrates with the authentication flow.
+- **[XAuth](https://github.com/newlandpe/xauth-pmmp)** (`xauth-pmmp` v2.0): Integrates with the centralized `xauthd` authentication flow via `XAuthAPI`.
 
-> [!IMPORTANT]
-> `CaptchaLogin` currently integrates with the legacy `Luthfi\XAuth` (v1.x) API and has not yet been updated for `xauth-pmmp` v2.0 (`Newlandpe\XAuth`).
+### `xauthd.toml` Auth Flow Setup
+
+`CaptchaLogin` registers the custom `captcha_login` step with `xauth-pmmp` v2.0. Add it to `register_chain` and/or `login_chain` in **`xauthd.toml`**:
+
+```toml
+[auth_flow]
+register_chain = ["captcha_login", "register"]
+login_chain = ["password", "captcha_login"]
+```
+
+Ensure `session.login-timeout` in `plugin_data/XAuth/config.yml` is at least as long as `captcha-timeout-seconds` in `plugin_data/CaptchaLogin/config.yml`.
 
 ## Permissions
 
@@ -71,12 +80,11 @@ captcha-display-mode: "always"
 failed-login-attempts-threshold: 3
 
 # If true, the captcha will be forced immediately after reaching the threshold.
-# This provides a seamless experience by pausing the XAuth kick timer and re-opening the login form after success.
 # If false, the player will be prompted on their next login attempt.
+# Note: XAuth v2 does not pause/restart its kick timer or dismiss an already-open login form from plugins.
 force-captcha-on-failure: true
 
-# If true, the XAuth kick timer will be restarted after a successful manual captcha.
-# This is only active when force-captcha-on-failure is true.
+# Legacy setting kept for compatibility (currently unused with XAuth v2).
 restart-xauth-kick-timer: true
 ```
 
