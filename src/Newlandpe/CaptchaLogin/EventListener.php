@@ -27,8 +27,9 @@ declare(strict_types=1);
 
 namespace Newlandpe\CaptchaLogin;
 
-use Luthfi\XAuth\event\PlayerAuthenticationFailedEvent;
-use Luthfi\XAuth\Main as XAuthMain;
+use Newlandpe\CaptchaLogin\steps\CaptchaLoginStep;
+use Newlandpe\XAuth\Domain\Event\PlayerAuthenticationFailedEvent;
+use Newlandpe\XAuth\Main as XAuthMain;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerChatEvent;
 use pocketmine\event\player\PlayerItemHeldEvent;
@@ -43,6 +44,11 @@ class EventListener implements Listener {
         $this->main = $main;
     }
 
+    /**
+     * Run before XAuth's NORMAL-priority chat restriction listener so captcha input is intercepted cleanly.
+     *
+     * @priority LOW
+     */
     public function onChat(PlayerChatEvent $event): void {
         $player = $event->getPlayer();
         $name = $player->getName();
@@ -72,24 +78,12 @@ class EventListener implements Listener {
             }
             unset($this->main->captchaAttempts[$name]); // Clear attempts on success
 
-            $xAuth = $this->main->getXAuth();
-            if ($xAuth !== null) {
+            $api = XAuthMain::getInstance()?->getApi();
+            if ($api !== null) {
                 if ($isManual) {
-                    // This was a manual captcha, so we don't complete a step.
-                    // Instead, we re-schedule the kick task and re-open the form.
-                    if ((bool)$this->main->getConfig()->get('restart-xauth-kick-timer', true)) {
-                        $xAuth->scheduleKickTask($player);
-                    }
-
-                    $formsEnabled = (bool)($xAuth->getConfig()->getNested("forms.enabled") ?? true);
-                    if ($formsEnabled) {
-                        $xAuth->getFormManager()->sendLoginForm($player);
-                    } else {
-                        $player->sendMessage((string)(((array)$xAuth->getCustomMessages()->get("messages"))["login_prompt"] ?? ""));
-                    }
+                    $player->sendMessage(TextFormat::YELLOW . "Please continue logging in with /login <password>.");
                 } else {
-                    // This was a captcha from the auth flow, so complete the step.
-                    $xAuth->getAuthenticationFlowManager()->completeStep($player, "captcha_login");
+                    $api->completeAuthenticationStep($player, CaptchaLoginStep::STEP_ID);
                 }
             }
         } else {
@@ -165,7 +159,6 @@ class EventListener implements Listener {
 
         if ($failedAttempts >= $threshold) {
             if ($config->get('force-captcha-on-failure', true)) {
-                $event->cancel();
                 $this->main->startManualCaptchaProcess($player);
             } else {
                 $this->main->setPlayerRequiresCaptcha($player);
