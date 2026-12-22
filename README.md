@@ -18,10 +18,20 @@ A PocketMine-MP plugin that protects your server from bots by requiring players 
 
 ## Dependencies
 
-This plugin requires the following plugins to be installed on your server:
+This plugin requires the following on your server:
 
+- **PHP `gd` extension** (required; plugin disables itself if missing). **FreeType support** (`imagettftext`) is also required when `use-freetype: true`.
 - **[ImageOnMap](https://poggit.pmmp.io/p/ImageOnMap)**: Used to display the captcha image on a map.
 - **[XAuth](https://poggit.pmmp.io/ci/newlandpe/XAuth/XAuth)**: Integrates with the authentication flow.
+
+> [!IMPORTANT]
+> `CaptchaLogin` currently integrates with the legacy `Luthfi\XAuth` (v1.x) API and has not yet been updated for `xauth-pmmp` v2.0 (`Newlandpe\XAuth`).
+
+## Permissions
+
+| Permission | Description | Default |
+| --- | --- | --- |
+| `captchalogin.bypass` | Allows the player to bypass the captcha when `captcha-display-mode` is set to `permission_based`. | `op` |
 
 ## Configuration
 
