@@ -39,10 +39,16 @@ captcha-display-mode: "always"
 # Used only if captcha-display-mode is "on_failed_login".
 failed-login-attempts-threshold: 3
 
+# CaptchaLogin registers the custom "captcha_login" step with XAuth v2.
+# Add it to xauthd.toml under [auth_flow], for example:
+#   register_chain = ["captcha_login", "register"]
+#   login_chain = ["password", "captcha_login"]
+# Ensure XAuth's session.login-timeout is at least captcha-timeout-seconds.
+
 # If true, the captcha will be forced immediately after reaching the threshold.
 # If false, the player will be prompted on their next login attempt.
+# Note: XAuth v2 does not pause/restart its kick timer or dismiss an already-open login form from plugins.
 force-captcha-on-failure: true
 
-# If true, the XAuth kick timer will be restarted after a successful manual captcha.
-# If false, the timer will not be restarted.
+# Legacy setting kept for compatibility (currently unused with XAuth v2).
 restart-xauth-kick-timer: true
