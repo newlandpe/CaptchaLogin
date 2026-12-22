@@ -80,11 +80,12 @@ captcha-display-mode: "always"
 failed-login-attempts-threshold: 3
 
 # If true, the captcha will be forced immediately after reaching the threshold.
+# Pauses XAuth's login kick timer and re-opens the login prompt after the captcha is solved.
 # If false, the player will be prompted on their next login attempt.
-# Note: XAuth v2 does not pause/restart its kick timer or dismiss an already-open login form from plugins.
 force-captcha-on-failure: true
 
-# Legacy setting kept for compatibility (currently unused with XAuth v2).
+# If true, the XAuth kick timer will be restarted after a successful manual captcha.
+# This is only active when force-captcha-on-failure is true.
 restart-xauth-kick-timer: true
 ```
 
