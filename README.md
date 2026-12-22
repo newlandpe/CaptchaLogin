@@ -1,6 +1,6 @@
 # CaptchaLogin
 
-[![Poggit CI](https://poggit.pmmp.io/ci.shield/newlandpe/CaptchaLogin/CaptchaLogin)](https://poggit.pmmp.io/ci/newlandpe/CaptchaLogin/CaptchaLogin)
+[![Build](https://github.com/newlandpe/CaptchaLogin/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/newlandpe/CaptchaLogin/actions/workflows/build.yml)
 
 A PocketMine-MP plugin that protects your server from bots by requiring players to solve a captcha shown on a map image during the login process. This plugin integrates with XAuth's authentication flow.
 
