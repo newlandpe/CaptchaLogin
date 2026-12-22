@@ -146,10 +146,14 @@ class Main extends PluginBase {
     }
 
     public function startManualCaptchaProcess(Player $player): void {
-        if ($this->getXAuth()?->getApi() === null) {
+        $api = $this->getXAuth()?->getApi();
+        if ($api === null) {
             $this->getLogger()->error("Cannot start manual captcha process: XAuth API not available.");
             return;
         }
+
+        // Pause XAuth's login kick timer while the player solves the captcha
+        $api->cancelLoginTimeout($player);
 
         $name = $player->getName();
         $config = $this->getConfig();
