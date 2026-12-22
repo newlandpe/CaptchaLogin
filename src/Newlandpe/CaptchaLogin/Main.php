@@ -41,7 +41,7 @@ use pocketmine\utils\TextFormat;
 
 class Main extends PluginBase {
 
-    /** @var array<string, array{code: string, mapId: int}> */
+    /** @var array<string, array{code: string, mapId: int, heldSlot: int, is_manual?: bool}> */
     public array $captchaData = [];
 
     /** @var array<string, \pocketmine\item\Item> */
@@ -213,9 +213,7 @@ class Main extends PluginBase {
                         $name = $this->player->getName();
                         if ($this->player->isOnline() && isset($this->plugin->captchaData[$name])) {
                             $this->player->kick("Captcha timeout. Please try again.");
-                            if (isset($this->plugin->captchaData[$name])) {
-                                $this->plugin->restorePlayerState($this->player);
-                            }
+                            $this->plugin->restorePlayerState($this->player);
                             unset($this->plugin->captchaData[$name]);
                             unset($this->plugin->heldItems[$name]);
                             unset($this->plugin->captchaAttempts[$name]);
@@ -315,10 +313,7 @@ class Main extends PluginBase {
                             if ($action === "kick") {
                                 $this->player->kick("Captcha timeout. Please try again.");
                             }
-                            // Clean up
-                            if (isset($this->plugin->captchaData[$name])) {
-                                $this->plugin->restorePlayerState($this->player);
-                            }
+                            $this->plugin->restorePlayerState($this->player);
                             unset($this->plugin->captchaData[$name]);
                             unset($this->plugin->heldItems[$name]);
                             unset($this->plugin->captchaAttempts[$name]);
