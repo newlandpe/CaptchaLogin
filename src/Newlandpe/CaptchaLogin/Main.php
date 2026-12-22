@@ -300,12 +300,20 @@ class Main extends PluginBase {
                             $action = (string)$this->plugin->getConfig()->get("captcha-failure-action", "kick");
                             $this->plugin->getLogger()->debug("Captcha timeout for " . $name . ". Action: " . $action);
 
+                            if ($action === "regenerate_captcha") {
+                                $isManual = (bool)($this->plugin->captchaData[$name]['is_manual'] ?? false);
+                                $this->plugin->restorePlayerState($this->player);
+                                if ($isManual) {
+                                    $this->plugin->startManualCaptchaProcess($this->player);
+                                } else {
+                                    $this->plugin->startCaptchaProcess($this->player);
+                                }
+                                $this->player->sendMessage(TextFormat::RED . "Captcha timed out. New captcha generated.");
+                                return;
+                            }
+
                             if ($action === "kick") {
                                 $this->player->kick("Captcha timeout. Please try again.");
-                            } elseif ($action === "regenerate_captcha") {
-                                // Call startCaptchaProcess from Main
-                                $this->plugin->startCaptchaProcess($this->player);
-                                $this->player->sendMessage(TextFormat::RED . "Captcha timed out. New captcha generated.");
                             }
                             // Clean up
                             if (isset($this->plugin->captchaData[$name])) {
