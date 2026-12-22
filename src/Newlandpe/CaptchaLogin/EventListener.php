@@ -81,7 +81,10 @@ class EventListener implements Listener {
             $api = XAuthMain::getInstance()?->getApi();
             if ($api !== null) {
                 if ($isManual) {
-                    $player->sendMessage(TextFormat::YELLOW . "Please continue logging in with /login <password>.");
+                    if ((bool)$this->main->getConfig()->get('restart-xauth-kick-timer', true)) {
+                        $api->restartLoginTimeout($player);
+                    }
+                    $api->repromptPlayer($player);
                 } else {
                     $api->completeAuthenticationStep($player, CaptchaLoginStep::STEP_ID);
                 }
@@ -159,6 +162,7 @@ class EventListener implements Listener {
 
         if ($failedAttempts >= $threshold) {
             if ($config->get('force-captcha-on-failure', true)) {
+                $event->cancel();
                 $this->main->startManualCaptchaProcess($player);
             } else {
                 $this->main->setPlayerRequiresCaptcha($player);
