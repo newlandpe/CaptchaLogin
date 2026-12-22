@@ -32,8 +32,7 @@ use Newlandpe\CaptchaLogin\steps\CaptchaLoginStep;
 use czechpmdevs\imageonmap\FilledMapItemRegistry;
 use czechpmdevs\imageonmap\ImageOnMap;
 use czechpmdevs\imageonmap\item\FilledMap;
-use Luthfi\XAuth\Main as XAuthMain;
-use Luthfi\XAuth\steps\AuthenticationStep;
+use Newlandpe\XAuth\Main as XAuthMain;
 use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
@@ -83,10 +82,16 @@ class Main extends PluginBase {
 
         $this->getServer()->getPluginManager()->registerEvents(new EventListener($this), $this);
 
-        $this->xAuth = $this->getServer()->getPluginManager()->getPlugin("XAuth");
-        if ($this->xAuth !== null) {
-            $this->getLogger()->info("Attempting to register CaptchaLogin authentication step with XAuth.");
-            $this->xAuth->registerAuthenticationStep(new CaptchaLoginStep($this));
+        $xAuth = $this->getServer()->getPluginManager()->getPlugin("XAuth");
+        if ($xAuth instanceof XAuthMain) {
+            $this->xAuth = $xAuth;
+            $api = $xAuth->getApi();
+            if ($api !== null) {
+                $this->getLogger()->info("Registering CaptchaLogin authentication step with XAuth.");
+                $api->registerAuthenticationStep(new CaptchaLoginStep($this));
+            } else {
+                $this->getLogger()->warning("XAuth API not found. CaptchaLogin step will not be registered.");
+            }
         }
 
         $this->captchaDir = $this->getDataFolder() . "captchas/";
@@ -141,14 +146,10 @@ class Main extends PluginBase {
     }
 
     public function startManualCaptchaProcess(Player $player): void {
-        $xAuth = $this->getXAuth();
-        if ($xAuth === null) {
-            $this->getLogger()->error("Cannot start manual captcha process: XAuth plugin not found.");
+        if ($this->getXAuth()?->getApi() === null) {
+            $this->getLogger()->error("Cannot start manual captcha process: XAuth API not available.");
             return;
         }
-
-        // Cancel XAuth's kick task to give the player time
-        $xAuth->cancelKickTask($player);
 
         $name = $player->getName();
         $config = $this->getConfig();
@@ -227,11 +228,7 @@ class Main extends PluginBase {
 
     public function startCaptchaProcess(Player $player): void {
         if (!$this->shouldShowCaptcha($player)) {
-            // If captcha should not be shown based on config, complete the XAuth step immediately
-            $xAuth = $this->getXAuth();
-            if ($xAuth !== null) {
-                $xAuth->getAuthenticationFlowManager()->skipStep($player, "captcha_login");
-            }
+            XAuthMain::getInstance()?->getApi()?->skipAuthenticationStep($player, CaptchaLoginStep::STEP_ID);
             return;
         }
 
@@ -333,11 +330,12 @@ class Main extends PluginBase {
                 return true;
 
             case "unregistered_only":
-                if ($xAuth === null) {
-                    $this->getLogger()->warning("XAuth plugin not found. 'unregistered_only' mode requires XAuth.");
+                $api = $xAuth?->getApi();
+                if ($api === null) {
+                    $this->getLogger()->warning("XAuth API not found. 'unregistered_only' mode requires XAuth.");
                     return true; // Fallback to always show if XAuth is missing
                 }
-                return !$xAuth->isRegistered($player);
+                return !$api->isRegistered($player->getName());
 
             case "on_failed_login":
                 return isset($this->playersRequiringCaptcha[strtolower($player->getName())]);
