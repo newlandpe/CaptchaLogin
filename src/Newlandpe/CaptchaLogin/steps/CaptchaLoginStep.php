@@ -25,9 +25,9 @@
 
 declare(strict_types=1);
 
-namespace ChernegaSergiy\CaptchaLogin\steps;
+namespace Newlandpe\CaptchaLogin\steps;
 
-use ChernegaSergiy\CaptchaLogin\Main;
+use Newlandpe\CaptchaLogin\Main;
 use Luthfi\XAuth\steps\AuthenticationStep;
 use pocketmine\player\Player;
 

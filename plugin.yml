@@ -1,5 +1,5 @@
 name: CaptchaLogin
-main: ChernegaSergiy\CaptchaLogin\Main
+main: Newlandpe\CaptchaLogin\Main
 version: 0.1.0
 api: 5.0.0
 author: ChernegaSergiy

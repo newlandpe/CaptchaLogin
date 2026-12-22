@@ -25,10 +25,10 @@
 
 declare(strict_types=1);
 
-namespace ChernegaSergiy\CaptchaLogin;
+namespace Newlandpe\CaptchaLogin;
 
-use ChernegaSergiy\CaptchaLogin\captcha\CaptchaGenerator;
-use ChernegaSergiy\CaptchaLogin\steps\CaptchaLoginStep;
+use Newlandpe\CaptchaLogin\captcha\CaptchaGenerator;
+use Newlandpe\CaptchaLogin\steps\CaptchaLoginStep;
 use czechpmdevs\imageonmap\FilledMapItemRegistry;
 use czechpmdevs\imageonmap\ImageOnMap;
 use czechpmdevs\imageonmap\item\FilledMap;

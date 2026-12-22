@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace ChernegaSergiy\CaptchaLogin\captcha;
+namespace Newlandpe\CaptchaLogin\captcha;
 
 use InvalidArgumentException;
 use RuntimeException;

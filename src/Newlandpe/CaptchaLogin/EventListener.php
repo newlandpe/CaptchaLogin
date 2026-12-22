@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace ChernegaSergiy\CaptchaLogin;
+namespace Newlandpe\CaptchaLogin;
 
 use Luthfi\XAuth\event\PlayerAuthenticationFailedEvent;
 use Luthfi\XAuth\Main as XAuthMain;
