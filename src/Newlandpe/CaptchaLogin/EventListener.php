@@ -109,10 +109,7 @@ class EventListener implements Listener {
                 if ($failureAction === "kick") {
                     $player->kick("Max captcha attempts reached. Please try again.");
                 }
-                // Clean up
-                if (isset($this->main->captchaData[$name])) {
-                    $this->main->restorePlayerState($player);
-                }
+                $this->main->restorePlayerState($player);
                 unset($this->main->captchaData[$name]);
                 unset($this->main->heldItems[$name]);
                 unset($this->main->captchaAttempts[$name]);
