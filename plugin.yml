@@ -1,6 +1,6 @@
 name: CaptchaLogin
 main: Newlandpe\CaptchaLogin\Main
-version: 0.1.0
+version: 0.2.0
 api: 5.0.0
 author: ChernegaSergiy
 description: "Shows a captcha on login via a map using ImageOnMap and a captcha generator from tarunk04."
