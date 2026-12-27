@@ -3,7 +3,7 @@ main: Newlandpe\CaptchaLogin\Main
 version: 0.1.0
 api: 5.0.0
 author: ChernegaSergiy
-description: Shows a captcha on login via a map using ImageOnMap and a captcha generator from tarunk04.
+description: "Shows a captcha on login via a map using ImageOnMap and a captcha generator from tarunk04."
 website: https://github.com/newlandpe/CaptchaLogin
 depend: [ImageOnMap, XAuth]
 
