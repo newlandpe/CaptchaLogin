@@ -1,3 +1,5 @@
+<img src=".github/logo.png" align="right" width="128" alt="CaptchaLogin logo">
+
 # CaptchaLogin
 
 [![Build](https://github.com/newlandpe/CaptchaLogin/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/CaptchaLogin/actions/workflows/build.yml)
